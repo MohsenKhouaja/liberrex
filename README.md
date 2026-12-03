@@ -24,7 +24,7 @@ The employee starts with five sample tasks, one in each status. Both managers ca
 
 ## Tests
 
-Run `./scripts/test-backend.sh` from the repository root. It uses a separate `liberrex_test` database so test-created tasks do not affect the demo data. The tests exercise the public HTTP API, including login, unauthorized access, expired tokens, employee isolation, manager scope, protected update fields, and lifecycle actions. Run `cd frontend && npm run build` to check the frontend bundle.
+Run `./scripts/test-backend.sh` from the repository root. It uses a separate `liberrex_test` database so test-created tasks do not affect the demo data. The tests exercise the public HTTP API, including login, unauthorized access, expired tokens, employee isolation, manager scope, protected update fields, and lifecycle actions. Run `cd frontend && npm test` to check session persistence, and `cd frontend && npm run build` to check the frontend bundle.
 
 ## API
 
@@ -66,4 +66,4 @@ Move task queries and writes out of route handlers, centralize the duplicated ed
 
 ## Known limitations
 
-This is a time-boxed implementation. Schema creation uses SQLAlchemy `create_all` instead of versioned migrations. Users are seeded rather than registered, there is no password recovery or refresh flow, and login has no rate limiting. Managers can view completed tasks from their assigned employees, but there is no audit trail of past decisions. Frontend session state is in memory and is lost on page reload.
+This is a time-boxed implementation. Schema creation uses SQLAlchemy `create_all` instead of versioned migrations. Users are seeded rather than registered, there is no password recovery or refresh flow, and login has no rate limiting. Managers can view completed tasks from their assigned employees, but there is no audit trail of past decisions. The frontend stores the access token in `localStorage` so a page reload keeps the session; expired tokens are discarded on load, and there is no refresh flow, so users sign in again after one hour.

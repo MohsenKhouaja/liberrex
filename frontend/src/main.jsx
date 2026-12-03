@@ -21,6 +21,11 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import {
+  clearSession,
+  loadStoredSession,
+  saveSession,
+} from "./session.js";
 import "./style.css";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
@@ -543,7 +548,15 @@ function TaskForm({ token, edit = false }) {
 }
 
 function App() {
-  const [session, setSession] = useState(null);
+  const [session, setSession] = useState(loadStoredSession);
+  const login = useCallback((data) => {
+    saveSession(data);
+    setSession(data);
+  }, []);
+  const logout = useCallback(() => {
+    clearSession();
+    setSession(null);
+  }, []);
   return (
     <ToastProvider>
       <BrowserRouter>
@@ -554,7 +567,7 @@ function App() {
               session ? (
                 <Navigate to="/tasks" replace />
               ) : (
-                <Login onLogin={setSession} />
+                <Login onLogin={login} />
               )
             }
           />
@@ -562,7 +575,7 @@ function App() {
             path="/tasks"
             element={
               session ? (
-                <Shell user={session.user} onLogout={() => setSession(null)}>
+                <Shell user={session.user} onLogout={logout}>
                   <Tasks token={session.access_token} user={session.user} />
                 </Shell>
               ) : (
@@ -574,7 +587,7 @@ function App() {
             path="/tasks/new"
             element={
               session ? (
-                <Shell user={session.user} onLogout={() => setSession(null)}>
+                <Shell user={session.user} onLogout={logout}>
                   <TaskForm token={session.access_token} />
                 </Shell>
               ) : (
@@ -586,7 +599,7 @@ function App() {
             path="/tasks/:id/edit"
             element={
               session ? (
-                <Shell user={session.user} onLogout={() => setSession(null)}>
+                <Shell user={session.user} onLogout={logout}>
                   <TaskForm token={session.access_token} edit />
                 </Shell>
               ) : (
@@ -598,7 +611,7 @@ function App() {
             path="/tasks/:id"
             element={
               session ? (
-                <Shell user={session.user} onLogout={() => setSession(null)}>
+                <Shell user={session.user} onLogout={logout}>
                   <TaskDetails token={session.access_token} />
                 </Shell>
               ) : (
