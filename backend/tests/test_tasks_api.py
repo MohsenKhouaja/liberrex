@@ -32,7 +32,7 @@ def manager_token(client: TestClient, number: int) -> str:
 def test_employee_list_contains_five_seeded_tasks_in_varied_states():
     with TestClient(app) as client:
         token = employee_token(client, 1)
-        response = client.get("/api/tasks", headers={"Authorization": f"Bearer {token}"})
+        response = client.get("/api/tasks?limit=100", headers={"Authorization": f"Bearer {token}"})
 
     assert response.status_code == 200
     examples = [task for task in response.json()["data"] if task["title"].startswith("Sample: ")]
