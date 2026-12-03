@@ -35,7 +35,7 @@ The API contract is in [docs/API.md](docs/API.md). Task responses include `avail
 
 ### 1. Backend structure
 
-`app/main.py` configures startup and error handling; `app/routes.py` handles HTTP operations; `app/schemas.py` validates request bodies; `app/authorization.py` and `app/workflow.py` hold business rules; `app/models.py` and `app/database.py` define persistence. Request schemas reject extra fields. This keeps the state machine and relationship policies separate from transport and database setup so the rules can evolve without rewriting the routes.
+`main.py` configures the app; `routes.py` handles HTTP; `schemas.py` validates input; `authorization.py` and `workflow.py` hold business rules; `models.py` and `database.py` define persistence. This keeps the changing access and transition rules in focused modules. For this small test, route handlers still execute SQL queries directly.
 
 ### 2. Preventing cross-employee access
 
@@ -47,15 +47,15 @@ Protected routes resolve the user from a verified JWT and the database. Employee
 
 ### 4. Two managers deciding almost simultaneously
 
-The single-manager assignment means two managers should not both be authorized for one task at a given time. Still, repeated requests or an assignment change can race. A read-then-write implementation might overwrite the first decision. The action endpoint uses a PostgreSQL update conditioned on the expected source status, so only one update can change a SUBMITTED task; a later request gets 409. Relationship permission is checked again for each request.
+Without a guarded write, the later decision could overwrite the earlier one. The action endpoint updates only a row whose persisted status is still SUBMITTED; PostgreSQL lets one request change it, and the other receives 409. Authorization is rechecked for each request. Under our one-manager-per-employee assumption, two different managers are not simultaneously authorized unless an assignment changes.
 
 ### 5. Adding mandatory priority to 10,000 existing tasks
 
-Add a nullable priority column and a default for new rows. Deploy code that accepts old rows while writing the new field. Backfill existing rows in bounded batches, verify that no nulls remain, then enforce `NOT NULL`. Update API and UI validation after the schema and backfill are safe. Use a real migration rather than rebuilding the table in place.
+Use a versioned migration: add a nullable priority column and set a default for new rows; deploy code that tolerates old nulls while writing priority; backfill the 10,000 rows in batches; verify no nulls remain; then enforce `NOT NULL`. Update API and UI validation after the backfill. Keep the old code compatible until the rollout completes.
 
 ### 6. Adding PAUSED
 
-Add the new status and allowed actions to `workflow.py`, update authorization policy if the new action requires a distinct permission, and add API tests for valid and invalid paths. PostgreSQL stores status as text, so no database enum change is required. The frontend displays status text and renders server-provided `available_actions`, so it does not need a hard-coded transition update.
+Add PAUSED to the `TaskStatus` enum and transition registry in `workflow.py`; update action permissions, manager visibility rules if PAUSED should be visible, and tests. PostgreSQL stores status as text, so no database enum migration is needed. The frontend renders status text and server-provided actions generically, though PAUSED may need its own visual style.
 
 ### 7. Assumptions and first product-owner question
 
@@ -63,7 +63,7 @@ Each employee has exactly one manager. Managers see only their subordinates' cur
 
 ### 8. Another half-day
 
-Add formal database migrations, an audit trail for review decisions, more tests around reassignment and failure paths, and stronger frontend accessibility and responsive behavior. If product wants manager history, add it as an explicit feature with its own access rules.
+Move task queries and writes out of route handlers, centralize the duplicated edit and visibility checks, add versioned migrations and an audit trail, then test reassignment and failure paths. Improve frontend accessibility and responsive behavior. If product wants manager history, add it with explicit access rules.
 
 ## Known limitations
 
