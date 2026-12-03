@@ -1,0 +1,11 @@
+.env
+.scratch/
+Liberrex_Technical_Test_V2_FS.pdf
+docs/README_ANSWERS.md
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+node_modules/
+dist/
+*.zip
