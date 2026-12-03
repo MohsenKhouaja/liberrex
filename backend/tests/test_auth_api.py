@@ -51,3 +51,12 @@ def test_expired_token_cannot_list_tasks():
         response = client.get("/api/tasks", headers={"Authorization": f"Bearer {expired}"})
 
     assert response.status_code == 401
+
+
+def test_unknown_api_route_uses_error_envelope():
+    response = TestClient(app).get("/api/unknown")
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "error": {"code": "not_found", "message": "Not Found"}
+    }

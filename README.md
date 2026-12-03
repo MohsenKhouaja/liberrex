@@ -35,7 +35,7 @@ The API contract is in [docs/API.md](docs/API.md). Task responses include `avail
 
 ### 1. Backend structure
 
-FastAPI route functions handle HTTP requests and call separate authentication, authorization, workflow, seed, model, and database modules. Pydantic request schemas reject extra fields. This keeps the state machine and relationship policies separate from transport and persistence so the rules can evolve without rewriting the routes.
+`app/main.py` configures startup and error handling; `app/routes.py` handles HTTP operations; `app/schemas.py` validates request bodies; `app/authorization.py` and `app/workflow.py` hold business rules; `app/models.py` and `app/database.py` define persistence. Request schemas reject extra fields. This keeps the state machine and relationship policies separate from transport and database setup so the rules can evolve without rewriting the routes.
 
 ### 2. Preventing cross-employee access
 
