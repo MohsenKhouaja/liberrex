@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import JSONResponse
@@ -24,6 +25,15 @@ async def lifespan(app: FastAPI):
         raise RuntimeError("DEMO_PASSWORD is required")
     engine = make_engine()
     Base.metadata.create_all(engine)
+    # Preserve existing one-manager assignments when upgrading an existing DB.
+    with engine.begin() as connection:
+        columns = {column["name"] for column in inspect(connection).get_columns("users")}
+        if "manager_id" in columns:
+            connection.execute(text("""
+                INSERT INTO employee_managers (employee_id, manager_id)
+                SELECT id, manager_id FROM users WHERE role = 'EMPLOYEE' AND manager_id IS NOT NULL
+                ON CONFLICT DO NOTHING
+            """))
     with Session(engine) as session:
         seed_accounts(session, demo_password)
         seed_tasks(session)

@@ -4,7 +4,8 @@ PostgreSQL stores users, their manager assignments, and tasks. No task version f
 
 ```mermaid
 erDiagram
-    USERS o|--o{ USERS : supervises
+    USERS ||--o{ EMPLOYEE_MANAGERS : assigned
+    USERS ||--o{ EMPLOYEE_MANAGERS : manages
     USERS ||--o{ TASKS : creates
 
     USERS {
@@ -12,9 +13,12 @@ erDiagram
         text email UK
         text password_hash
         text role "EMPLOYEE or MANAGER"
-        uuid manager_id FK "nullable for managers"
-        text required_manager_role "always MANAGER"
         timestamptz created_at
+    }
+
+    EMPLOYEE_MANAGERS {
+        uuid employee_id PK, FK
+        uuid manager_id PK, FK
     }
 
     TASKS {
@@ -28,40 +32,26 @@ erDiagram
     }
 ```
 
-- Each employee has exactly one assigned manager. A manager supervises zero or more employees and has `manager_id = NULL`.
-- `USERS.manager_id` must point to a MANAGER and cannot equal the user's own ID. A composite foreign key enforces the referenced role in PostgreSQL; see the constraint below.
-- Only employees create tasks. Every task has exactly one creator. The responsible manager is derived from the creator's current `manager_id`, so reassignment transfers responsibility without duplicating it on each task.
+- An employee may have one or more assigned managers; a manager may supervise zero or more employees. `EMPLOYEE_MANAGERS` stores these assignments.
+- Assignment rows must connect an EMPLOYEE to a MANAGER. Only employees create tasks. Every task has exactly one creator; manager access derives from that employee's current assignments.
 - New tasks start in DRAFT. The server assigns creator, status, and UTC timestamps. Index `TASKS.creator_id` and `USERS.manager_id` for scoped listing.
 - Python `Role` and `TaskStatus` enums define application values. The PostgreSQL columns can be `text`, keeping a future status addition from requiring a PostgreSQL enum migration. The application must still explicitly define any new transition.
 
 See [authorization rules](AUTHORIZATION.md) for the operations allowed through these relationships.
 
-## PostgreSQL manager-role constraint
+Existing `users.manager_id` assignments are copied to `employee_managers` on startup. The legacy column is retained to preserve existing database data.
 
-The relevant `users` table definition is:
+## PostgreSQL assignment constraints
+
+The assignment table uses foreign keys to users and a composite primary key to prevent duplicate assignments:
 
 ```sql
-CREATE TABLE users (
-    id uuid PRIMARY KEY,
-    email text NOT NULL UNIQUE,
-    password_hash text NOT NULL,
-    role text NOT NULL CHECK (role IN ('EMPLOYEE', 'MANAGER')),
-    manager_id uuid,
-    required_manager_role text NOT NULL DEFAULT 'MANAGER'
-        CHECK (required_manager_role = 'MANAGER'),
-    created_at timestamptz NOT NULL DEFAULT now(),
-    UNIQUE (id, role),
-    CHECK (
-        (role = 'EMPLOYEE' AND manager_id IS NOT NULL) OR
-        (role = 'MANAGER' AND manager_id IS NULL)
-    ),
-    CHECK (manager_id IS DISTINCT FROM id),
-    FOREIGN KEY (manager_id, required_manager_role)
-        REFERENCES users (id, role)
-        ON UPDATE RESTRICT ON DELETE RESTRICT
+CREATE TABLE employee_managers (
+    employee_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    manager_id uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    PRIMARY KEY (employee_id, manager_id),
+    CHECK (employee_id <> manager_id)
 );
 ```
-
-For an employee, `manager_id` is required, so the composite foreign key must find a user whose `(id, role)` matches `(manager_id, 'MANAGER')`. For a manager, `manager_id` is null and the foreign key is skipped. The extra column is a constrained database constant, not an API field. The `UNIQUE (id, role)` constraint supplies the referenced key. The foreign key also prevents changing or deleting a manager who still has assigned employees. The application should still validate the assignment and return a useful error before a database constraint fails.
 
 This follows PostgreSQL's [composite foreign key and unique-key rules](https://www.postgresql.org/docs/current/ddl-constraints.html).

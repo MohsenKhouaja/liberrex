@@ -262,7 +262,7 @@ def test_employee_submits_and_assigned_manager_approves_via_available_action():
     assert approved.json()["data"]["status"] == "APPROVED"
 
 
-def test_other_manager_cannot_review_submitted_task():
+def test_second_assigned_manager_can_review_submitted_task():
     with TestClient(app) as client:
         employee = employee_token(client, 1)
         other_manager = manager_token(client, 2)
@@ -280,7 +280,7 @@ def test_other_manager_cannot_review_submitted_task():
             headers={"Authorization": f"Bearer {other_manager}"},
         )
 
-    assert response.status_code == 404
+    assert response.status_code == 200
 
 
 def test_manager_cannot_create_task():

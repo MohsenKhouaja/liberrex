@@ -1,10 +1,10 @@
 # Liberrex Task Workflow
 
-A small task review system with a React frontend, FastAPI backend, and PostgreSQL database. Employees create and submit tasks. Their assigned manager reviews current submissions.
+A small task review system with a React frontend, FastAPI backend, and PostgreSQL database. Employees create and submit tasks. Their assigned managers review current submissions.
 
 ## Run locally
 
-1. Copy `.env.example` to `.env`. Replace `JWT_SECRET` with a long random value and set `POSTGRES_PASSWORD`. `DEMO_PASSWORD` is the shared initial password for the four demo accounts.
+1. Copy `.env.example` to `.env`. Replace `JWT_SECRET` with a long random value and set `POSTGRES_PASSWORD`. `DEMO_PASSWORD` is the shared initial password for the three demo accounts.
 2. Run `docker compose up -d --build`. Wait for `docker compose ps` to show healthy backend and database services. The API is at `http://localhost:8000`; its OpenAPI docs are at `http://localhost:8000/docs`.
 3. Run `cd frontend && npm ci && npm run dev`. Open `http://localhost:5173`.
 
@@ -12,16 +12,15 @@ Required environment variables: `JWT_SECRET`, `POSTGRES_PASSWORD`, and `DEMO_PAS
 
 ### Demo users
 
-All four accounts use the `DEMO_PASSWORD` value in your local `.env` file.
+All three accounts use the `DEMO_PASSWORD` value in your local `.env` file.
 
 | Email | Role | Assignment |
 | --- | --- | --- |
-| `employee1@liberrex.test` | EMPLOYEE | Manager 1 |
-| `employee2@liberrex.test` | EMPLOYEE | Manager 2 |
+| `employee1@liberrex.test` | EMPLOYEE | Managers 1 and 2 |
 | `manager1@liberrex.test` | MANAGER | Employee 1 |
-| `manager2@liberrex.test` | MANAGER | Employee 2 |
+| `manager2@liberrex.test` | MANAGER | Employee 1 |
 
-Each employee starts with five sample tasks, one in each status. The seed is repeatable and does not reset tasks changed through the UI.
+The employee starts with five sample tasks, one in each status. Both managers can see and review employee 1's submitted task. The seed is repeatable and does not reset tasks changed through the UI.
 
 ## Tests
 
@@ -47,7 +46,7 @@ Protected routes resolve the user from a verified JWT and the database. Employee
 
 ### 4. Two managers deciding almost simultaneously
 
-Without a guarded write, the later decision could overwrite the earlier one. The action endpoint updates only a row whose persisted status is still SUBMITTED; PostgreSQL lets one request change it, and the other receives 409. Authorization is rechecked for each request. Under our one-manager-per-employee assumption, two different managers are not simultaneously authorized unless an assignment changes.
+Without a guarded write, the later decision could overwrite the earlier one. The action endpoint updates only a row whose persisted status is still SUBMITTED; PostgreSQL lets one request change it, and the other receives 409. Authorization is rechecked for each request. Both assigned managers can review the same employee's submission, so the expected-status update is important.
 
 ### 5. Adding mandatory priority to 10,000 existing tasks
 
@@ -59,7 +58,7 @@ Add PAUSED to the `TaskStatus` enum and transition registry in `workflow.py`; up
 
 ### 7. Assumptions and first product-owner question
 
-Each employee has exactly one manager. Managers see tasks in every status from their assigned employees, but can review only SUBMITTED tasks. Reassignment transfers visibility and review responsibility. Employees can edit the title and description of their own DRAFT or SUBMITTED tasks; APPROVED, REJECTED, and CANCELLED are read-only final states. I would first confirm whether edits to SUBMITTED tasks should remain allowed after a manager has started reviewing them.
+An employee may have multiple assigned managers, and each assigned manager can see the employee's tasks. Employees can edit the title and description of their own DRAFT or SUBMITTED tasks; APPROVED, REJECTED, and CANCELLED are read-only final states. I would first confirm whether edits to SUBMITTED tasks should remain allowed after a manager has started reviewing them.
 
 ### 8. Another half-day
 

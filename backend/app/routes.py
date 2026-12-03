@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import current_user
 from app.authorization import can_act, can_edit_task, is_assigned_manager, is_owner
-from app.models import Task, User
+from app.models import Task, User, employee_managers
 from app.schemas import LoginRequest, TaskCreate, TaskPatch
 from app.workflow import TRANSITIONS, TaskStatus
 
@@ -68,7 +68,9 @@ def list_tasks(
         if actor.role == "EMPLOYEE":
             query = query.where(Task.creator_id == actor.id)
         else:
-            query = query.where(User.manager_id == actor.id)
+            query = query.where(
+                User.id.in_(select(employee_managers.c.employee_id).where(employee_managers.c.manager_id == actor.id))
+            )
         if status is not None:
             query = query.where(Task.status == status.value)
         total = session.scalar(select(func.count()).select_from(query.subquery()))

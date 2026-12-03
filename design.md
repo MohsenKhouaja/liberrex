@@ -12,8 +12,8 @@ This document describes the Liberrex technical test only. Do not introduce other
 - Backend: Python/FastAPI.
 - Database: PostgreSQL.
 - Run backend and database as Docker services. The frontend and backend belong in one deliverable ZIP.
-- Seed two employee accounts and two manager accounts. Document their credentials in the README.
-- [Demo account seed](docs/SEED.md): one employee per manager, a configurable shared initial password, and five varied-status sample tasks per employee.
+- Seed one employee account and two manager accounts. Document their credentials in the README.
+- [Demo account seed](docs/SEED.md): one employee assigned to manager 1, manager 2 available for relationship-scope checks, a configurable shared initial password, and five varied-status sample tasks for the employee.
 - Keep the implementation focused on the technical test's logic, security, clarity, and reasoning criteria.
 
 ## Domain model
@@ -21,7 +21,7 @@ This document describes the Liberrex technical test only. Do not introduce other
 - Roles: `EMPLOYEE` and `MANAGER`.
 - Task statuses: `DRAFT`, `SUBMITTED`, `APPROVED`, `REJECTED`, `CANCELLED`.
 - A task has an ID, title, description, status, creator, creation time, and update time.
-- Every employee has exactly one manager; a manager may supervise multiple employees. The responsible manager for a task is derived from its creator's current assignment.
+- An employee may have multiple assigned managers; a manager may supervise multiple employees. Task visibility and review access follow the creator's current assignments.
 - The PostgreSQL manager-role constraint and complete entity diagram are in [docs/ERD.md](docs/ERD.md).
 
 ## Access and workflow
@@ -65,4 +65,4 @@ Use a restrained, readable work dashboard: light background, clear typography, m
 
 ## README
 
-Answer all eight reasoning questions from the PDF. Include setup steps, required environment variables, demo credentials, assumptions, and known limitations. The PDF's concurrent-manager question still needs an answer even though each employee has only one assigned manager.
+Answer all eight reasoning questions from the PDF. Include setup steps, required environment variables, demo credentials, assumptions, and known limitations. Multiple assigned managers may review the same task, so concurrent decisions must be handled safely.
