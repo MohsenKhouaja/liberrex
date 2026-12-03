@@ -6,7 +6,9 @@ def is_owner(actor: User, task: Task) -> bool:
 
 
 def is_assigned_manager(actor: User, creator: User) -> bool:
-    return actor.role == "MANAGER" and actor.id in creator.managers
+    return actor.role == "MANAGER" and any(
+        manager.id == actor.id for manager in creator.managers
+    )
 
 
 def can_edit_task(actor: User, task: Task) -> bool:

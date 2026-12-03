@@ -60,7 +60,7 @@ def test_manager_can_list_and_view_assigned_employees_tasks_in_every_status():
         approved_view = client.get(
             f"/api/tasks/{approved['id']}", headers={"Authorization": f"Bearer {manager}"}
         )
-        outside_scope = client.get(
+        second_manager_view = client.get(
             f"/api/tasks/{draft['id']}",
             headers={"Authorization": f"Bearer {other_manager}"},
         )
@@ -73,7 +73,7 @@ def test_manager_can_list_and_view_assigned_employees_tasks_in_every_status():
     assert approved_view.status_code == 200
     assert draft_view.json()["data"]["available_actions"] == []
     assert approved_view.json()["data"]["available_actions"] == []
-    assert outside_scope.status_code == 404
+    assert second_manager_view.status_code == 200
 
 
 def test_employee_can_create_a_draft_task():
