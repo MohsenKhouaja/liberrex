@@ -62,7 +62,7 @@ An employee may have multiple assigned managers, and each assigned manager can s
 
 ### 8. Another half-day
 
-Move task queries and writes out of route handlers, centralize the duplicated edit and visibility checks, add versioned migrations and an audit trail, then test reassignment and failure paths. Improve frontend accessibility and responsive behavior. Add dedicated history filters if reviewers need to find past decisions quickly.
+Separate services from routers so route handlers only handle HTTP while service modules own task queries and writes, and introduce an ORM mapping instead of raw SQL. Centralize the duplicated edit and visibility checks, add versioned migrations and an audit trail, then test reassignment and failure paths. Improve frontend accessibility and responsive behavior. Add dedicated history filters if reviewers need to find past decisions quickly.
 
 ## Known limitations
 
