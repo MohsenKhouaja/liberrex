@@ -42,6 +42,40 @@ def test_employee_list_contains_five_seeded_tasks_in_varied_states():
     }
 
 
+def test_manager_can_list_and_view_assigned_employees_tasks_in_every_status():
+    with TestClient(app) as client:
+        manager = manager_token(client, 1)
+        other_manager = manager_token(client, 2)
+        listed = client.get(
+            "/api/tasks?limit=100", headers={"Authorization": f"Bearer {manager}"}
+        )
+        examples = [
+            task for task in listed.json()["data"] if task["title"].startswith("Sample: ")
+        ]
+        draft = next(task for task in examples if task["status"] == "DRAFT")
+        approved = next(task for task in examples if task["status"] == "APPROVED")
+        draft_view = client.get(
+            f"/api/tasks/{draft['id']}", headers={"Authorization": f"Bearer {manager}"}
+        )
+        approved_view = client.get(
+            f"/api/tasks/{approved['id']}", headers={"Authorization": f"Bearer {manager}"}
+        )
+        outside_scope = client.get(
+            f"/api/tasks/{draft['id']}",
+            headers={"Authorization": f"Bearer {other_manager}"},
+        )
+
+    assert listed.status_code == 200
+    assert {task["status"] for task in examples} == {
+        "DRAFT", "SUBMITTED", "APPROVED", "REJECTED", "CANCELLED"
+    }
+    assert draft_view.status_code == 200
+    assert approved_view.status_code == 200
+    assert draft_view.json()["data"]["available_actions"] == []
+    assert approved_view.json()["data"]["available_actions"] == []
+    assert outside_scope.status_code == 404
+
+
 def test_employee_can_create_a_draft_task():
     with TestClient(app) as client:
         token = employee_token(client, 1)

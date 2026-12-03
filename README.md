@@ -55,16 +55,16 @@ Use a versioned migration: add a nullable priority column and set a default for 
 
 ### 6. Adding PAUSED
 
-Add PAUSED to the `TaskStatus` enum and transition registry in `workflow.py`; update action permissions, manager visibility rules if PAUSED should be visible, and tests. PostgreSQL stores status as text, so no database enum migration is needed. The frontend renders status text and server-provided actions generically, though PAUSED may need its own visual style.
+Add PAUSED to the `TaskStatus` enum and transition registry in `workflow.py`; update action permissions and tests. PostgreSQL stores status as text, so no database enum migration is needed. Managers see all statuses in their relationship scope.
 
 ### 7. Assumptions and first product-owner question
 
-Each employee has exactly one manager. Managers see only their subordinates' currently SUBMITTED tasks. Reassignment transfers review responsibility. Employees can edit the title and description of their own DRAFT or SUBMITTED tasks; APPROVED, REJECTED, and CANCELLED are read-only final states. I would first confirm whether managers should retain access to reviewed tasks, since that would change authorization and the usefulness of review history.
+Each employee has exactly one manager. Managers see tasks in every status from their assigned employees, but can review only SUBMITTED tasks. Reassignment transfers visibility and review responsibility. Employees can edit the title and description of their own DRAFT or SUBMITTED tasks; APPROVED, REJECTED, and CANCELLED are read-only final states. I would first confirm whether edits to SUBMITTED tasks should remain allowed after a manager has started reviewing them.
 
 ### 8. Another half-day
 
-Move task queries and writes out of route handlers, centralize the duplicated edit and visibility checks, add versioned migrations and an audit trail, then test reassignment and failure paths. Improve frontend accessibility and responsive behavior. If product wants manager history, add it with explicit access rules.
+Move task queries and writes out of route handlers, centralize the duplicated edit and visibility checks, add versioned migrations and an audit trail, then test reassignment and failure paths. Improve frontend accessibility and responsive behavior. Add dedicated history filters if reviewers need to find past decisions quickly.
 
 ## Known limitations
 
-This is a time-boxed implementation. Schema creation uses SQLAlchemy `create_all` instead of versioned migrations. Users are seeded rather than registered, there is no password recovery or refresh flow, and login has no rate limiting. Managers cannot view tasks after those tasks leave SUBMITTED, so there is no manager review-history screen. Frontend session state is in memory and is lost on page reload.
+This is a time-boxed implementation. Schema creation uses SQLAlchemy `create_all` instead of versioned migrations. Users are seeded rather than registered, there is no password recovery or refresh flow, and login has no rate limiting. Managers can view completed tasks from their assigned employees, but there is no audit trail of past decisions. Frontend session state is in memory and is lost on page reload.

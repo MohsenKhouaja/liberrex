@@ -27,7 +27,7 @@ This document describes the Liberrex technical test only. Do not introduce other
 ## Access and workflow
 
 - Employees create and view their own tasks. They edit title and description on their own DRAFT or SUBMITTED tasks, submit their own DRAFT tasks, and cancel their own SUBMITTED tasks.
-- Managers list and view only currently SUBMITTED tasks from their assigned employees. They may approve, reject, or cancel those tasks. They cannot create or edit tasks.
+- Managers list and view tasks in every status from their assigned employees. They may approve, reject, or cancel only SUBMITTED tasks. They cannot create or edit tasks.
 - The backend enforces role and relationship checks on every operation. Client-provided role, creator, manager, or status fields are never trusted.
 - The transition registry in `workflow.py` defines valid actions and next statuses. Keep authorization policy in `authorization.py`.
 - Task API responses include `available_actions`, computed by the server for the authenticated user. The frontend renders these actions dynamically and never contains its own transition table. Status remains visible as text even if a new value is added later.
@@ -41,7 +41,7 @@ A compact email/password form. On success, keep the one-hour access token in mem
 
 ### Task list
 
-One clear page headed “Tasks.” Show the current user's role and a logout action. Use TanStack Table for title, status, creator or owner context, and last updated time. Drive server-side pagination and optional status filtering from the scoped `/api/tasks` endpoint. Employees see a “Create task” action. Managers see only their assigned employees' submitted tasks. Row selection opens task details.
+One clear page headed “Tasks.” Show the current user's role and a logout action. Use TanStack Table for title, status, creator or owner context, and last updated time. Drive server-side pagination and optional status filtering from the scoped `/api/tasks` endpoint. Employees see a “Create task” action. Managers see all tasks from their assigned employees. Row selection opens task details.
 
 ### Create and edit
 
@@ -49,7 +49,7 @@ Use a short form with title and description. Creating a task always starts it as
 
 ### Task details
 
-Show title, description, status, creator, created time, and updated time. Render buttons directly from the task's `available_actions` array. After an action, refetch the list and details as appropriate. A manager's task can disappear from their list after approval, rejection, or cancellation because managers view only current submissions.
+Show title, description, status, creator, created time, and updated time. Render buttons directly from the task's `available_actions` array. After an action, refetch the list and details as appropriate. A manager can continue viewing the task after approval, rejection, or cancellation.
 
 ## Visual direction
 

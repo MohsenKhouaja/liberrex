@@ -17,6 +17,6 @@ Task responses include `id`, `title`, `description`, `status`, `creator_id`, `cr
 
 List results are `{ "data": [<task>, ...], "meta": { "total": 0, "limit": 20, "offset": 0 } }`, sorted by `updated_at DESC, id DESC`. Filtering and pagination apply after authenticated role and relationship scope. Use a reasonable maximum limit such as 100. TanStack Table can drive server-side pagination and status filtering.
 
-An action result is `{ "data": { "id": "...", "status": "APPROVED" } }`. Refetch the list afterward because a manager no longer has view access once a task leaves SUBMITTED.
+An action result is `{ "data": { "id": "...", "status": "APPROVED" } }`. Refetch the list afterward to show the new status.
 
 Use 401 for missing/invalid authentication, 403 for operations forbidden within an actor's relationship scope, 404 for resources outside scope, 409 for invalid lifecycle transitions, and 422 for request validation. Explicit request schemas reject extra fields, so ordinary updates cannot modify status, creator, manager, or timestamps.

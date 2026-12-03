@@ -68,7 +68,7 @@ def list_tasks(
         if actor.role == "EMPLOYEE":
             query = query.where(Task.creator_id == actor.id)
         else:
-            query = query.where(User.manager_id == actor.id, Task.status == "SUBMITTED")
+            query = query.where(User.manager_id == actor.id)
         if status is not None:
             query = query.where(Task.status == status.value)
         total = session.scalar(select(func.count()).select_from(query.subquery()))
@@ -114,8 +114,6 @@ def scoped_task(session: Session, task_id: uuid.UUID, actor: User) -> tuple[Task
 def get_task(task_id: uuid.UUID, request: Request, actor: User = Depends(current_user)):
     with Session(request.app.state.engine) as session:
         task, creator = scoped_task(session, task_id, actor)
-        if actor.role == "MANAGER" and task.status != "SUBMITTED":
-            raise HTTPException(status_code=403, detail="Task is not submitted")
         return {"data": task_data(task, actor, creator)}
 
 

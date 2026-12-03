@@ -303,7 +303,7 @@ function Tasks({ token, user }) {
           <h1>Tasks</h1>
           <p className="muted">
             {user.role === "MANAGER"
-              ? "Submitted tasks from your team."
+              ? "Tasks from your team."
               : "Your work from draft to decision."}
           </p>
         </div>
