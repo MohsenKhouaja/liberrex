@@ -26,7 +26,7 @@ This document describes the Liberrex technical test only. Do not introduce other
 
 ## Access and workflow
 
-- Employees create and view their own tasks. They edit title and description on their own DRAFT tasks, submit their own DRAFT tasks, and cancel their own SUBMITTED tasks.
+- Employees create and view their own tasks. They edit title and description on their own DRAFT or SUBMITTED tasks, submit their own DRAFT tasks, and cancel their own SUBMITTED tasks.
 - Managers list and view only currently SUBMITTED tasks from their assigned employees. They may approve, reject, or cancel those tasks. They cannot create or edit tasks.
 - The backend enforces role and relationship checks on every operation. Client-provided role, creator, manager, or status fields are never trusted.
 - The transition registry in `workflow.py` defines valid actions and next statuses. Keep authorization policy in `authorization.py`.
@@ -45,7 +45,7 @@ One clear page headed “Tasks.” Show the current user's role and a logout act
 
 ### Create and edit
 
-Use a short form with title and description. Creating a task always starts it as DRAFT; the server assigns creator and timestamps. Show edit only when the authenticated employee owns a DRAFT task. Never include status, creator, manager, or timestamps in the form payload.
+Use a short form with title and description. Creating a task always starts it as DRAFT; the server assigns creator and timestamps. Show edit when the authenticated employee owns a DRAFT or SUBMITTED task. Never include status, creator, manager, or timestamps in the form payload.
 
 ### Task details
 

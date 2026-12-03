@@ -9,6 +9,10 @@ def is_assigned_manager(actor: User, creator: User) -> bool:
     return actor.role == "MANAGER" and creator.manager_id == actor.id
 
 
+def can_edit_task(actor: User, task: Task) -> bool:
+    return is_owner(actor, task) and task.status in {"DRAFT", "SUBMITTED"}
+
+
 def can_act(actor: User, task: Task, creator: User, action: str) -> bool:
     if action == "submit":
         return is_owner(actor, task)

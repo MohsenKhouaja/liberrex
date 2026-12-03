@@ -59,7 +59,7 @@ Add PAUSED to the `TaskStatus` enum and transition registry in `workflow.py`; up
 
 ### 7. Assumptions and first product-owner question
 
-Each employee has exactly one manager. Managers see only their subordinates' currently SUBMITTED tasks. Reassignment transfers review responsibility. Only owned DRAFT tasks can be edited, and APPROVED, REJECTED, and CANCELLED are final. I would first confirm whether managers should retain access to reviewed tasks, since that would change authorization and the usefulness of review history.
+Each employee has exactly one manager. Managers see only their subordinates' currently SUBMITTED tasks. Reassignment transfers review responsibility. Employees can edit the title and description of their own DRAFT or SUBMITTED tasks; APPROVED, REJECTED, and CANCELLED are read-only final states. I would first confirm whether managers should retain access to reviewed tasks, since that would change authorization and the usefulness of review history.
 
 ### 8. Another half-day
 

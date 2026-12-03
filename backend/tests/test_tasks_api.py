@@ -116,6 +116,88 @@ def test_ordinary_edit_rejects_null_title():
     assert response.status_code == 422
 
 
+def test_creator_can_edit_submitted_task_without_changing_its_status():
+    with TestClient(app) as client:
+        employee = employee_token(client, 1)
+        task_id = client.post(
+            "/api/tasks",
+            headers={"Authorization": f"Bearer {employee}"},
+            json={"title": "Initial title", "description": "Initial description."},
+        ).json()["data"]["id"]
+        submitted = client.post(
+            f"/api/tasks/{task_id}/actions/submit",
+            headers={"Authorization": f"Bearer {employee}"},
+        )
+        response = client.patch(
+            f"/api/tasks/{task_id}",
+            headers={"Authorization": f"Bearer {employee}"},
+            json={"title": "Revised title", "description": "Revised description."},
+        )
+        after = client.get(
+            f"/api/tasks/{task_id}", headers={"Authorization": f"Bearer {employee}"}
+        )
+
+    assert submitted.status_code == 200
+    assert response.status_code == 200
+    assert response.json()["data"]["can_edit"] is True
+    assert after.json()["data"]["title"] == "Revised title"
+    assert after.json()["data"]["description"] == "Revised description."
+    assert after.json()["data"]["status"] == "SUBMITTED"
+
+
+def test_creator_cannot_edit_after_task_is_approved():
+    with TestClient(app) as client:
+        employee = employee_token(client, 1)
+        manager = manager_token(client, 1)
+        task_id = client.post(
+            "/api/tasks",
+            headers={"Authorization": f"Bearer {employee}"},
+            json={"title": "Final review", "description": "Awaiting approval."},
+        ).json()["data"]["id"]
+        client.post(
+            f"/api/tasks/{task_id}/actions/submit",
+            headers={"Authorization": f"Bearer {employee}"},
+        )
+        client.post(
+            f"/api/tasks/{task_id}/actions/approve",
+            headers={"Authorization": f"Bearer {manager}"},
+        )
+        response = client.patch(
+            f"/api/tasks/{task_id}",
+            headers={"Authorization": f"Bearer {employee}"},
+            json={"title": "Changed after approval"},
+        )
+        after = client.get(
+            f"/api/tasks/{task_id}", headers={"Authorization": f"Bearer {employee}"}
+        )
+
+    assert response.status_code == 403
+    assert after.json()["data"]["title"] == "Final review"
+    assert after.json()["data"]["can_edit"] is False
+
+
+def test_manager_cannot_edit_submitted_task():
+    with TestClient(app) as client:
+        manager = manager_token(client, 1)
+        employee = employee_token(client, 1)
+        task_id = client.post(
+            "/api/tasks",
+            headers={"Authorization": f"Bearer {employee}"},
+            json={"title": "Employee work", "description": "For manager review."},
+        ).json()["data"]["id"]
+        client.post(
+            f"/api/tasks/{task_id}/actions/submit",
+            headers={"Authorization": f"Bearer {employee}"},
+        )
+        response = client.patch(
+            f"/api/tasks/{task_id}",
+            headers={"Authorization": f"Bearer {manager}"},
+            json={"title": "Manager rewrite"},
+        )
+
+    assert response.status_code == 403
+
+
 def test_employee_submits_and_assigned_manager_approves_via_available_action():
     with TestClient(app) as client:
         employee = employee_token(client, 1)

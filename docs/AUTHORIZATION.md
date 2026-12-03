@@ -7,7 +7,7 @@ RBAC defines which actions each role can perform. ReBAC scopes a manager to task
 | Create | Allowed | Forbidden |
 | List | Own tasks | Subordinates' SUBMITTED tasks |
 | View | Own tasks | Subordinates' SUBMITTED tasks |
-| Edit | Own DRAFT tasks | Forbidden |
+| Edit | Own DRAFT or SUBMITTED tasks | Forbidden |
 | Submit | Own DRAFT tasks | Forbidden |
 | Approve | Forbidden | Subordinates' SUBMITTED tasks |
 | Reject | Forbidden | Subordinates' SUBMITTED tasks |

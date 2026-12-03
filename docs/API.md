@@ -8,7 +8,7 @@ All task routes require `Authorization: Bearer <access_token>`. Successful respo
 | GET | `/api/tasks` | `status?`, `limit?`, `offset?` query | 200, scoped task page |
 | POST | `/api/tasks` | `{ "title", "description" }` | 201, created DRAFT task |
 | GET | `/api/tasks/{id}` | None | 200, scoped task details |
-| PATCH | `/api/tasks/{id}` | `{ "title"?, "description"? }` | 200, edited DRAFT task |
+| PATCH | `/api/tasks/{id}` | `{ "title"?, "description"? }` | 200, edited owned DRAFT or SUBMITTED task |
 | POST | `/api/tasks/{id}/actions/{action}` | None | 200, task ID and new status |
 
 Login returns `{ "data": { "access_token": "...", "token_type": "bearer", "user": { "id": "...", "email": "...", "role": "EMPLOYEE" } } }`. The frontend uses the returned user summary instead of decoding the JWT.

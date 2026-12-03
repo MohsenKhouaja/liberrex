@@ -408,7 +408,7 @@ function TaskDetails({ token }) {
             </div>
             {task.can_edit && (
               <Link className="button" to={`/tasks/${id}/edit`}>
-                Edit draft
+                Edit task
               </Link>
             )}
           </div>
@@ -498,10 +498,10 @@ function TaskForm({ token, edit = false }) {
         ← Back
       </Link>
       <form className="card task-form" onSubmit={save}>
-        <h1>{edit ? "Edit draft" : "Create task"}</h1>
+        <h1>{edit ? "Edit task" : "Create task"}</h1>
         <p className="muted">
           {edit
-            ? "Update the task before submission."
+            ? "Update the title and description."
             : "New tasks start as drafts."}
         </p>
         <label>

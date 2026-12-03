@@ -8,7 +8,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.auth import current_user
-from app.authorization import can_act, is_assigned_manager, is_owner
+from app.authorization import can_act, can_edit_task, is_assigned_manager, is_owner
 from app.models import Task, User
 from app.schemas import LoginRequest, TaskCreate, TaskPatch
 from app.workflow import TRANSITIONS, TaskStatus
@@ -50,7 +50,7 @@ def task_data(task: Task, actor: User, creator: User) -> dict:
         "creator_id": str(task.creator_id),
         "created_at": task.created_at,
         "updated_at": task.updated_at,
-        "can_edit": is_owner(actor, task) and task.status == "DRAFT",
+        "can_edit": can_edit_task(actor, task),
         "available_actions": actions,
     }
 
@@ -128,8 +128,8 @@ def edit_task(
 ):
     with Session(request.app.state.engine) as session:
         task, creator = scoped_task(session, task_id, actor)
-        if not is_owner(actor, task) or task.status != "DRAFT":
-            raise HTTPException(status_code=403, detail="Only the creator can edit a draft")
+        if not can_edit_task(actor, task):
+            raise HTTPException(status_code=403, detail="Only the creator can edit a draft or submitted task")
         changes = body.model_dump(exclude_unset=True)
         if any(value is None for value in changes.values()):
             raise HTTPException(status_code=422, detail="Task fields cannot be null")
